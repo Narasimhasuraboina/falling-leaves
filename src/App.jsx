@@ -29,6 +29,57 @@ const rituals = [
   },
 ]
 
+const leafMoods = [
+  {
+    id: 'still',
+    label: 'Still air',
+    note: 'A quiet drift',
+    symbol: '◌',
+    count: 12,
+    size: [10, 20],
+    speed: [0.35, 0.8],
+    wind: [-0.12, 0.12],
+    sway: [0.3, 0.7],
+    rotationSpeed: [-0.6, 0.6],
+    shapes: ['ginkgo', 'birch'],
+    colors: ['#c78c52', '#e4bc70', '#a96e49'],
+    nightColors: ['#df9b6b', '#f0ce88', '#c88560'],
+    opacity: 0.62,
+  },
+  {
+    id: 'breeze',
+    label: 'Soft breeze',
+    note: 'The autumn usual',
+    symbol: '⌁',
+    count: 42,
+    size: [15, 29],
+    speed: [0.75, 1.55],
+    wind: [-0.75, 0.9],
+    sway: [0.8, 1.65],
+    rotationSpeed: [-2, 2],
+    shapes: ['maple', 'ginkgo', 'oak'],
+    colors: ['#bd5539', '#df8748', '#e7b65f', '#9c4938', '#d2a35a'],
+    nightColors: ['#d97852', '#efb86d', '#f0d28e', '#bd684b'],
+    opacity: 0.88,
+  },
+  {
+    id: 'gust',
+    label: 'A little wild',
+    note: 'Let it all fall',
+    symbol: '✳',
+    count: 54,
+    size: [15, 32],
+    speed: [0.9, 1.8],
+    wind: [-1.1, 1.1],
+    sway: [0.8, 1.8],
+    rotationSpeed: [-2.5, 2.5],
+    shapes: ['maple', 'oak', 'ginkgo', 'oval'],
+    colors: ['#a73d2b', '#c65334', '#e08142', '#e5ae51', '#7e4434'],
+    nightColors: ['#cf6745', '#e99a5c', '#f2c879', '#a95b42'],
+    opacity: 0.9,
+  },
+]
+
 function Landscape() {
   return (
     <svg
@@ -130,10 +181,11 @@ function RitualArtwork({ type }) {
 }
 
 function App() {
-  const [moreLeaves, setMoreLeaves] = useState(false)
+  const [leafMoodId, setLeafMoodId] = useState('breeze')
   const [selectedRitual, setSelectedRitual] = useState(rituals[0])
   const [pauseComplete, setPauseComplete] = useState(false)
   const [nightMode, setNightMode] = useState(false)
+  const leafMood = leafMoods.find((mood) => mood.id === leafMoodId)
 
   useEffect(() => {
     document.documentElement.dataset.theme = nightMode ? 'night' : 'day'
@@ -147,16 +199,19 @@ function App() {
   return (
     <main className="page-shell">
       <FallingLeaves
+        key={leafMood.id}
         fullScreen
-        count={moreLeaves ? 42 : 22}
-        size={[12, 25]}
-        speed={[0.5, 1.15]}
-        wind={[-0.35, 0.45]}
-        sway={[0.5, 1.2]}
-        shapes={['maple', 'ginkgo', 'oak']}
-        colors={['#bd5539', '#df8748', '#e7b65f', '#9c4938', '#d2a35a']}
-        opacity={0.78}
+        count={leafMood.count}
+        size={leafMood.size}
+        speed={leafMood.speed}
+        wind={leafMood.wind}
+        sway={leafMood.sway}
+        rotationSpeed={leafMood.rotationSpeed}
+        shapes={leafMood.shapes}
+        colors={nightMode ? leafMood.nightColors : leafMood.colors}
+        opacity={leafMood.opacity}
         zIndex={4}
+        respectReducedMotion
       />
 
       <header className="site-header">
@@ -202,15 +257,10 @@ function App() {
             <a className="primary-link" href="#rituals">
               Find a small pause <span aria-hidden="true">↓</span>
             </a>
-            <button
-              className="leaf-button"
-              type="button"
-              aria-pressed={moreLeaves}
-              onClick={() => setMoreLeaves((current) => !current)}
-            >
+            <a className="leaf-button" href="#leaf-weather">
               <span className="leaf-button-icon" aria-hidden="true">✳</span>
-              {moreLeaves ? 'A little less' : 'More leaves, please'}
-            </button>
+              Set the leaf mood
+            </a>
           </div>
           <div className="little-note">
             <span className="note-rule" />
@@ -236,6 +286,35 @@ function App() {
           <span className="art-side-note">SOMEWHERE IN OCTOBER</span>
           <span className="art-index">A STUDY IN LETTING GO <span>✳</span></span>
         </div>
+      </section>
+
+      <section className="leaf-weather" id="leaf-weather" aria-labelledby="leaf-weather-title">
+        <div className="weather-intro">
+          <p className="eyebrow"><span className="eyebrow-line" /> A LITTLE WEATHER</p>
+          <h2 id="leaf-weather-title">How should it fall?</h2>
+          <p>The season is yours to set.</p>
+        </div>
+        <div className="weather-options" role="group" aria-label="Choose the falling-leaf mood">
+          {leafMoods.map((mood) => (
+            <button
+              className={`weather-option${leafMoodId === mood.id ? ' is-active' : ''}`}
+              key={mood.id}
+              type="button"
+              aria-pressed={leafMoodId === mood.id}
+              onClick={() => setLeafMoodId(mood.id)}
+            >
+              <span className="weather-symbol" aria-hidden="true">{mood.symbol}</span>
+              <span className="weather-option-copy">
+                <span className="weather-option-title">{mood.label}</span>
+                <span className="weather-option-note">{mood.note}</span>
+              </span>
+              <span className="weather-option-check" aria-hidden="true">{leafMoodId === mood.id ? '✓' : '↗'}</span>
+            </button>
+          ))}
+        </div>
+        <p className="visually-hidden" aria-live="polite">
+          Leaves set to {leafMood.label.toLowerCase()}.
+        </p>
       </section>
 
       <div className="season-strip" aria-label="A few reminders">

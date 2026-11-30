@@ -56,7 +56,7 @@ body {
 }
 
 :root[data-theme='night'] .ritual-section {
-  background: #2b342e;
+  background: rgb(43 52 46 / 89%);
 }
 
 :root[data-theme='night'] .ritual-card-meta,
@@ -66,6 +66,15 @@ body {
 
 :root[data-theme='night'] .ritual-card-action {
   border-color: #465149;
+}
+
+:root[data-theme='night'] .weather-option.is-active {
+  border-color: #bb825c;
+  background: #354038;
+}
+
+:root[data-theme='night'] .weather-symbol {
+  background: rgb(223 155 107 / 12%);
 }
 
 :root[data-theme='night'] .pause-panel {
@@ -98,4 +107,14 @@ a:focus-visible {
 ::selection {
   color: #fffaf0;
   background: var(--rust);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
 }

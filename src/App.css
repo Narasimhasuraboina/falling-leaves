@@ -218,6 +218,7 @@
   cursor: pointer;
   font: inherit;
   font-size: 11px;
+  text-decoration: none;
   transition: color .2s ease;
 }
 
@@ -360,6 +361,118 @@
   font-size: 12px;
 }
 
+.leaf-weather {
+  display: grid;
+  grid-template-columns: minmax(190px, .75fr) minmax(0, 1.6fr);
+  align-items: center;
+  gap: 26px;
+  margin: 0 6.5%;
+  padding: 25px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  position: relative;
+  z-index: 5;
+}
+
+.weather-intro .eyebrow {
+  margin: 0 0 8px;
+  font-size: 7px;
+  letter-spacing: 1.3px;
+}
+
+.weather-intro .eyebrow-line {
+  width: 16px;
+}
+
+.weather-intro h2 {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 21px;
+  font-weight: 400;
+  letter-spacing: -.4px;
+}
+
+.weather-intro > p:last-child {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.weather-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+}
+
+.weather-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: 60px;
+  padding: 8px 11px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+  transition: background .2s ease, border-color .2s ease, transform .2s ease;
+}
+
+.weather-option:hover {
+  border-color: var(--rust);
+  transform: translateY(-2px);
+}
+
+.weather-option.is-active {
+  border-color: #b77c55;
+  background: #eee5d7;
+}
+
+.weather-symbol {
+  display: grid;
+  width: 27px;
+  height: 27px;
+  flex: 0 0 27px;
+  place-items: center;
+  border-radius: 50%;
+  background: rgb(166 78 55 / 9%);
+  color: var(--rust);
+  font-size: 16px;
+}
+
+.weather-option-copy {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.weather-option-title {
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 10px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.weather-option-note {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 8px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.weather-option-check {
+  margin-left: auto;
+  color: var(--rust);
+  font-size: 11px;
+}
+
 .season-strip {
   display: flex;
   align-items: center;
@@ -391,7 +504,7 @@
 
 .ritual-section {
   padding: 112px 6.5% 100px;
-  background: #eee8dd;
+  background: rgb(238 232 221 / 88%);
   position: relative;
   z-index: 5;
   transition: background .3s ease;
@@ -858,6 +971,12 @@
     font-size: 13px;
   }
 
+  .leaf-weather {
+    grid-template-columns: 1fr;
+    gap: 15px;
+    margin-inline: 2%;
+  }
+
   .art-frame {
     min-height: 390px;
   }
@@ -961,6 +1080,43 @@
 
   .hero-index {
     margin-top: 28px;
+  }
+
+  .leaf-weather {
+    gap: 12px;
+    margin-inline: 0;
+    padding: 19px 0;
+  }
+
+  .weather-options {
+    gap: 6px;
+  }
+
+  .weather-option {
+    min-height: 76px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 8px 4px;
+    text-align: center;
+  }
+
+  .weather-symbol {
+    width: 23px;
+    height: 23px;
+    flex-basis: 23px;
+    font-size: 14px;
+  }
+
+  .weather-option-title {
+    max-width: 100%;
+    font-size: 8px;
+  }
+
+  .weather-option-note,
+  .weather-option-check {
+    display: none;
   }
 
   .art-wrap {
