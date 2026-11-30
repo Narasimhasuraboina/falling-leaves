@@ -1,0 +1,101 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap');
+
+:root {
+  --paper: #f7f3eb;
+  --ink: #292e28;
+  --muted: #777267;
+  --rust: #a64e37;
+  --line: #e6dfd3;
+  --sans: 'DM Sans', 'Segoe UI', sans-serif;
+  --serif: 'Playfair Display', Georgia, serif;
+
+  font-family: var(--sans);
+  color: var(--ink);
+  background: var(--paper);
+  color-scheme: light;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-optical-sizing: auto;
+  font-weight: 400;
+}
+
+:root[data-theme='night'] {
+  --paper: #222b27;
+  --ink: #f0eadc;
+  --muted: #c1b9a9;
+  --rust: #df9b6b;
+  --line: #465149;
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  min-width: 320px;
+  scroll-behavior: smooth;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  background:
+    radial-gradient(ellipse at 2% 20%, rgb(230 215 190 / 16%), transparent 34%),
+    var(--paper);
+  transition: background-color .3s ease;
+}
+
+:root[data-theme='night'] body {
+  background:
+    radial-gradient(ellipse at 2% 20%, rgb(128 112 83 / 9%), transparent 34%),
+    var(--paper);
+}
+
+:root[data-theme='night'] .ritual-section {
+  background: #2b342e;
+}
+
+:root[data-theme='night'] .ritual-card-meta,
+:root[data-theme='night'] .ritual-card-action {
+  color: #c0b7a7;
+}
+
+:root[data-theme='night'] .ritual-card-action {
+  border-color: #465149;
+}
+
+:root[data-theme='night'] .pause-panel {
+  border-color: #465149;
+  background: rgb(25 33 29 / 62%);
+}
+
+:root[data-theme='night'] .pause-detail,
+:root[data-theme='night'] .field-note {
+  color: var(--ink);
+}
+
+:root[data-theme='night'] .field-note {
+  background:
+    radial-gradient(ellipse at 50% 110%, rgb(151 102 65 / 14%), transparent 48%),
+    #1b2420;
+}
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--rust);
+  outline-offset: 4px;
+}
+
+::selection {
+  color: #fffaf0;
+  background: var(--rust);
+}
