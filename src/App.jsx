@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { FallingLeaves } from 'falling-leaves/react'
 import './App.css'
 
@@ -171,13 +171,15 @@ function Butterflies({ className = '' }) {
   )
 }
 
-function GrowingFlowers({ grown, side = 'left' }) {
+function GrowingFlowers({ progress, side = 'left' }) {
+  const showLeaves = progress > .24
+  const showBlooms = progress > .52
   return (
-    <div className={`growing-flowers growing-flowers--${side}${grown ? ' is-grown' : ''}`} aria-hidden="true">
+    <div className={`growing-flowers growing-flowers--${side}${showLeaves ? ' has-leaves' : ''}${showBlooms ? ' has-blooms' : ''}`} style={{ '--growth': progress }} aria-hidden="true">
       <svg viewBox="0 0 180 470" preserveAspectRatio="xMidYMax meet">
-        <path className="flower-stem flower-stem--one" d="M36 474C31 344 78 277 71 157" />
-        <path className="flower-stem flower-stem--two" d="M73 474c-3-121 59-164 70-289" />
-        <path className="flower-stem flower-stem--three" d="M14 474c-9-101 27-159 23-237" />
+        <path className="flower-stem flower-stem--one" pathLength="1" style={{ strokeDashoffset: 1 - progress }} d="M36 474C31 344 78 277 71 157" />
+        <path className="flower-stem flower-stem--two" pathLength="1" style={{ strokeDashoffset: 1 - Math.max(0, (progress - .12) / .88) }} d="M73 474c-3-121 59-164 70-289" />
+        <path className="flower-stem flower-stem--three" pathLength="1" style={{ strokeDashoffset: 1 - Math.max(0, (progress - .2) / .8) }} d="M14 474c-9-101 27-159 23-237" />
         <path className="flower-leaf flower-leaf--one" d="M52 300c-37-21-43-54-11-63 26 17 28 39 11 63Z" />
         <path className="flower-leaf flower-leaf--two" d="M77 244c33-23 61-16 61 16-26 14-47 6-61-16Z" />
         <path className="flower-leaf flower-leaf--three" d="M30 360c30-15 51-6 48 22-24 9-40 1-48-22Z" />
@@ -302,10 +304,7 @@ function App() {
   const [nightMode, setNightMode] = useState(false)
   const [windNudge, setWindNudge] = useState(0)
   const [illustrations, setIllustrations] = useState([])
-  const [ritualsGrown, setRitualsGrown] = useState(false)
-  const [noteGrown, setNoteGrown] = useState(false)
-  const ritualsRef = useRef(null)
-  const noteRef = useRef(null)
+  const [scrollProgress, setScrollProgress] = useState(0)
   const leafMood = leafMoods.find((mood) => mood.id === leafMoodId)
 
   useEffect(() => {
@@ -331,18 +330,24 @@ function App() {
   }, [nightMode])
 
   useEffect(() => {
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return
-        if (entry.target === ritualsRef.current) setRitualsGrown(true)
-        if (entry.target === noteRef.current) setNoteGrown(true)
-        observer.unobserve(entry.target)
-      })
-    }, { threshold: .2 })
+    let frame = 0
+    const updateProgress = () => {
+      frame = 0
+      const maximum = document.documentElement.scrollHeight - window.innerHeight
+      setScrollProgress(maximum > 0 ? window.scrollY / maximum : 0)
+    }
+    const requestUpdate = () => {
+      if (!frame) frame = window.requestAnimationFrame(updateProgress)
+    }
 
-    if (ritualsRef.current) observer.observe(ritualsRef.current)
-    if (noteRef.current) observer.observe(noteRef.current)
-    return () => observer.disconnect()
+    updateProgress()
+    window.addEventListener('scroll', requestUpdate, { passive: true })
+    window.addEventListener('resize', requestUpdate)
+    return () => {
+      window.removeEventListener('scroll', requestUpdate)
+      window.removeEventListener('resize', requestUpdate)
+      if (frame) window.cancelAnimationFrame(frame)
+    }
   }, [])
 
   function chooseRitual(ritual) {
@@ -363,6 +368,10 @@ function App() {
         windNudge={windNudge}
         illustrations={illustrations}
       />
+      <aside className="scroll-garden" aria-hidden="true">
+        <GrowingFlowers progress={scrollProgress} side="left" />
+        <GrowingFlowers progress={scrollProgress} side="right" />
+      </aside>
 
       <header className="site-header">
         <a className="wordmark" href="#home" aria-label="Golden Hour home">
@@ -491,9 +500,7 @@ function App() {
         <span className="strip-repeat" aria-hidden="true">TAKE THE LONG WAY HOME <i>✳</i> NOTICE WHAT IS STILL HERE <i>✳</i></span>
       </div>
 
-      <section className="ritual-section" id="rituals" ref={ritualsRef}>
-        <GrowingFlowers grown={ritualsGrown} side="left" />
-        <GrowingFlowers grown={ritualsGrown} side="right" />
+      <section className="ritual-section" id="rituals">
         <div className="section-heading">
           <div>
             <p className="eyebrow"><span className="eyebrow-line" /> 01 / A GENTLER KIND OF TO-DO LIST</p>
@@ -543,8 +550,7 @@ function App() {
         </div>
       </section>
 
-      <section className="field-note" id="field-note" ref={noteRef}>
-        <GrowingFlowers grown={noteGrown} side="right" />
+      <section className="field-note" id="field-note">
         <Butterflies className="note-butterflies" />
         <FallingLeaves
           className="note-leaves"
