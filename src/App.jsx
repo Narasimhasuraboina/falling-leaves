@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { FallingLeaves } from 'falling-leaves/react'
 import './App.css'
 
@@ -78,7 +78,122 @@ const leafMoods = [
     nightColors: ['#cf6745', '#e99a5c', '#f2c879', '#a95b42'],
     opacity: 0.9,
   },
+  {
+    id: 'pressed',
+    label: 'Pressed leaves',
+    note: 'A little more storybook',
+    symbol: '❋',
+    count: 28,
+    size: [22, 46],
+    speed: [0.42, 0.95],
+    wind: [-0.45, 0.55],
+    sway: [0.55, 1.1],
+    rotationSpeed: [-1.15, 1.15],
+    shapes: ['maple'],
+    colors: ['#bd5539', '#e7b65f'],
+    nightColors: ['#efb86d', '#cf6745'],
+    opacity: 0.86,
+    illustrated: true,
+  },
 ]
+
+const illustratedLeafSources = [
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path fill="#c65e3c" stroke="#743828" stroke-width="3" d="M50 94V58M50 72 18 45l18-3L23 20l20 10L50 5l7 25 20-10-13 22 18 3-32 27Z"/><path stroke="#f0b96d" stroke-width="3" fill="none" d="M50 64V23m0 25L32 31m18 24 18-17"/></svg>`,
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path fill="#d9a64f" stroke="#806027" stroke-width="3" d="M50 94V59C27 56 12 42 9 19c19 1 34 11 41 30 7-19 22-29 41-30-3 23-18 37-41 40Z"/><path stroke="#fff0ad" stroke-width="3" fill="none" d="M50 84V40m0 16L26 33m24 23 24-23"/></svg>`,
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path fill="#9d5440" stroke="#56372b" stroke-width="3" d="M50 94V72c-23-2-37-17-35-35 11 2 20 7 27 15-5-15 0-28 12-39 10 13 13 26 5 39 8-8 17-13 27-15 2 18-12 33-36 35Z"/><path stroke="#e7b878" stroke-width="3" fill="none" d="M50 83V33m0 30L27 48m23 15 23-15"/></svg>`,
+]
+
+function LeafAtmosphere({ mood, nightMode, windNudge, illustrations }) {
+  const palette = nightMode ? mood.nightColors : mood.colors
+  const shared = {
+    shapes: mood.shapes,
+    colors: palette,
+    images: mood.illustrated && illustrations.length ? illustrations : undefined,
+    respectReducedMotion: true,
+  }
+
+  return (
+    <>
+      <FallingLeaves
+        fullScreen
+        count={Math.max(5, Math.round(mood.count * .22))}
+        size={[Math.max(8, mood.size[0] - 6), Math.max(14, mood.size[1] - 8)]}
+        speed={[mood.speed[0] * .42, mood.speed[1] * .5]}
+        wind={[mood.wind[0] * .35 + windNudge * .18, mood.wind[1] * .35 + windNudge * .18]}
+        sway={[mood.sway[0] * .55, mood.sway[1] * .6]}
+        rotationSpeed={[mood.rotationSpeed[0] * .45, mood.rotationSpeed[1] * .45]}
+        opacity={mood.opacity * .28}
+        zIndex={1}
+        {...shared}
+      />
+      <FallingLeaves
+        fullScreen
+        count={Math.max(8, Math.round(mood.count * .52))}
+        size={mood.size}
+        speed={mood.speed}
+        wind={[mood.wind[0] + windNudge, mood.wind[1] + windNudge]}
+        sway={mood.sway}
+        rotationSpeed={mood.rotationSpeed}
+        opacity={mood.opacity * .7}
+        zIndex={4}
+        {...shared}
+      />
+      <FallingLeaves
+        fullScreen
+        count={Math.max(3, Math.round(mood.count * .16))}
+        size={[mood.size[0] * 1.5, mood.size[1] * 1.8]}
+        speed={[mood.speed[0] * 1.15, mood.speed[1] * 1.3]}
+        wind={[mood.wind[0] * 1.3 + windNudge * 1.35, mood.wind[1] * 1.3 + windNudge * 1.35]}
+        sway={[mood.sway[0] * 1.25, mood.sway[1] * 1.45]}
+        rotationSpeed={[mood.rotationSpeed[0] * 1.2, mood.rotationSpeed[1] * 1.25]}
+        opacity={mood.opacity * .88}
+        zIndex={6}
+        {...shared}
+      />
+    </>
+  )
+}
+
+function Butterflies({ className = '' }) {
+  return (
+    <div className={`butterfly-trail ${className}`} aria-hidden="true">
+      <svg className="butterfly butterfly--one" viewBox="0 0 44 36">
+        <path d="M22 18C15 2 3 3 4 14c1 8 10 7 18 5Z" fill="currentColor" />
+        <path d="M22 18C29 2 41 3 40 14c-1 8-10 7-18 5Z" fill="currentColor" opacity=".82" />
+        <path d="M22 16v12" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+      </svg>
+      <svg className="butterfly butterfly--two" viewBox="0 0 44 36">
+        <path d="M22 18C15 2 3 3 4 14c1 8 10 7 18 5Z" fill="currentColor" />
+        <path d="M22 18C29 2 41 3 40 14c-1 8-10 7-18 5Z" fill="currentColor" opacity=".82" />
+        <path d="M22 16v12" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+      </svg>
+    </div>
+  )
+}
+
+function GrowingFlowers({ grown, side = 'left' }) {
+  return (
+    <div className={`growing-flowers growing-flowers--${side}${grown ? ' is-grown' : ''}`} aria-hidden="true">
+      <svg viewBox="0 0 180 470" preserveAspectRatio="xMidYMax meet">
+        <path className="flower-stem flower-stem--one" d="M36 474C31 344 78 277 71 157" />
+        <path className="flower-stem flower-stem--two" d="M73 474c-3-121 59-164 70-289" />
+        <path className="flower-stem flower-stem--three" d="M14 474c-9-101 27-159 23-237" />
+        <path className="flower-leaf flower-leaf--one" d="M52 300c-37-21-43-54-11-63 26 17 28 39 11 63Z" />
+        <path className="flower-leaf flower-leaf--two" d="M77 244c33-23 61-16 61 16-26 14-47 6-61-16Z" />
+        <path className="flower-leaf flower-leaf--three" d="M30 360c30-15 51-6 48 22-24 9-40 1-48-22Z" />
+        <g className="flower-bloom flower-bloom--one" transform="translate(71 155)">
+          <circle r="21" fill="#bf6746" /><circle cx="-17" cy="-8" r="15" fill="#d89058" /><circle cx="15" cy="-10" r="15" fill="#e5b96e" /><circle cx="-9" cy="16" r="15" fill="#c97a4e" /><circle cx="11" cy="15" r="15" fill="#d99c58" /><circle r="8" fill="#624735" />
+        </g>
+        <g className="flower-bloom flower-bloom--two" transform="translate(143 185)">
+          <circle r="16" fill="#cc8051" /><circle cx="-13" cy="-6" r="12" fill="#e2b267" /><circle cx="12" cy="-7" r="12" fill="#e2b267" /><circle cx="-7" cy="12" r="12" fill="#d7814d" /><circle cx="8" cy="12" r="12" fill="#d7814d" /><circle r="6" fill="#624735" />
+        </g>
+        <g className="flower-bloom flower-bloom--three" transform="translate(37 237)">
+          <circle r="14" fill="#d49757" /><circle cx="-11" cy="-5" r="10" fill="#e8bd70" /><circle cx="11" cy="-5" r="10" fill="#e8bd70" /><circle cx="0" cy="11" r="10" fill="#ca754a" /><circle r="5" fill="#624735" />
+        </g>
+      </svg>
+    </div>
+  )
+}
 
 function Landscape() {
   return (
@@ -185,33 +300,68 @@ function App() {
   const [selectedRitual, setSelectedRitual] = useState(rituals[0])
   const [pauseComplete, setPauseComplete] = useState(false)
   const [nightMode, setNightMode] = useState(false)
+  const [windNudge, setWindNudge] = useState(0)
+  const [illustrations, setIllustrations] = useState([])
+  const [ritualsGrown, setRitualsGrown] = useState(false)
+  const [noteGrown, setNoteGrown] = useState(false)
+  const ritualsRef = useRef(null)
+  const noteRef = useRef(null)
   const leafMood = leafMoods.find((mood) => mood.id === leafMoodId)
+
+  useEffect(() => {
+    let cancelled = false
+    const images = illustratedLeafSources.map((source) => {
+      const image = new Image()
+      image.src = `data:image/svg+xml,${encodeURIComponent(source)}`
+      return image
+    })
+
+    Promise.all(images.map((image) => new Promise((resolve) => {
+      image.onload = resolve
+      image.onerror = resolve
+    }))).then(() => {
+      if (!cancelled) setIllustrations(images.filter((image) => image.complete && image.naturalWidth > 0))
+    })
+
+    return () => { cancelled = true }
+  }, [])
 
   useEffect(() => {
     document.documentElement.dataset.theme = nightMode ? 'night' : 'day'
   }, [nightMode])
+
+  useEffect(() => {
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return
+        if (entry.target === ritualsRef.current) setRitualsGrown(true)
+        if (entry.target === noteRef.current) setNoteGrown(true)
+        observer.unobserve(entry.target)
+      })
+    }, { threshold: .2 })
+
+    if (ritualsRef.current) observer.observe(ritualsRef.current)
+    if (noteRef.current) observer.observe(noteRef.current)
+    return () => observer.disconnect()
+  }, [])
 
   function chooseRitual(ritual) {
     setSelectedRitual(ritual)
     setPauseComplete(false)
   }
 
+  function steerLeaves(event) {
+    const position = event.clientX / window.innerWidth
+    setWindNudge(Number(((position - .5) * 1.6).toFixed(2)))
+  }
+
   return (
     <main className="page-shell">
-      <FallingLeaves
-        key={leafMood.id}
-        fullScreen
-        count={leafMood.count}
-        size={leafMood.size}
-        speed={leafMood.speed}
-        wind={leafMood.wind}
-        sway={leafMood.sway}
-        rotationSpeed={leafMood.rotationSpeed}
-        shapes={leafMood.shapes}
-        colors={nightMode ? leafMood.nightColors : leafMood.colors}
-        opacity={leafMood.opacity}
-        zIndex={4}
-        respectReducedMotion
+      <LeafAtmosphere
+        mood={leafMood}
+        nightMode={nightMode}
+        windNudge={windNudge}
+        illustrations={illustrations}
       />
 
       <header className="site-header">
@@ -245,7 +395,8 @@ function App() {
         </button>
       </header>
 
-      <section className="hero" id="home">
+      <section className="hero" id="home" onPointerMove={steerLeaves} onPointerLeave={() => setWindNudge(0)}>
+        <Butterflies className="hero-butterflies" />
         <div className="hero-copy">
           <p className="eyebrow"><span className="eyebrow-line" /> A NOTE FROM THE IN-BETWEEN</p>
           <h1>A softer<br />season starts<br /><em>here.</em></h1>
@@ -272,6 +423,21 @@ function App() {
         <div className="art-wrap">
           <div className="art-frame">
             <Landscape />
+            <FallingLeaves
+              className="art-leaves"
+              count={Math.max(5, Math.round(leafMood.count * .18))}
+              size={[Math.max(9, leafMood.size[0] - 4), Math.max(14, leafMood.size[1] - 7)]}
+              speed={[leafMood.speed[0] * .6, leafMood.speed[1] * .7]}
+              wind={[leafMood.wind[0] * .55 + windNudge, leafMood.wind[1] * .55 + windNudge]}
+              sway={leafMood.sway}
+              rotationSpeed={leafMood.rotationSpeed}
+              shapes={leafMood.shapes}
+              colors={nightMode ? leafMood.nightColors : leafMood.colors}
+              images={leafMood.illustrated && illustrations.length ? illustrations : undefined}
+              opacity={leafMood.opacity * .78}
+              zIndex={2}
+              respectReducedMotion
+            />
             <div className="art-grain" />
             <div className="art-caption">
               <span>THE QUIET HOURS</span>
@@ -315,6 +481,7 @@ function App() {
         <p className="visually-hidden" aria-live="polite">
           Leaves set to {leafMood.label.toLowerCase()}.
         </p>
+        <p className="leaf-engine-note">3 DEPTH LAYERS · POINTER WIND ACTIVE · {leafMood.illustrated ? 'ILLUSTRATED LEAVES' : 'NATIVE LEAF SHAPES'}</p>
       </section>
 
       <div className="season-strip" aria-label="A few reminders">
@@ -324,7 +491,9 @@ function App() {
         <span className="strip-repeat" aria-hidden="true">TAKE THE LONG WAY HOME <i>✳</i> NOTICE WHAT IS STILL HERE <i>✳</i></span>
       </div>
 
-      <section className="ritual-section" id="rituals">
+      <section className="ritual-section" id="rituals" ref={ritualsRef}>
+        <GrowingFlowers grown={ritualsGrown} side="left" />
+        <GrowingFlowers grown={ritualsGrown} side="right" />
         <div className="section-heading">
           <div>
             <p className="eyebrow"><span className="eyebrow-line" /> 01 / A GENTLER KIND OF TO-DO LIST</p>
@@ -374,7 +543,23 @@ function App() {
         </div>
       </section>
 
-      <section className="field-note" id="field-note">
+      <section className="field-note" id="field-note" ref={noteRef}>
+        <GrowingFlowers grown={noteGrown} side="right" />
+        <Butterflies className="note-butterflies" />
+        <FallingLeaves
+          className="note-leaves"
+          count={9}
+          size={[11, 21]}
+          speed={[.28, .62]}
+          wind={[-.18, .34]}
+          sway={[.3, .8]}
+          rotationSpeed={[-.7, .7]}
+          shapes={['ginkgo', 'birch']}
+          colors={nightMode ? ['#e5ad70', '#f0ce88'] : ['#c98b50', '#e0b56e']}
+          opacity={.45}
+          zIndex={1}
+          respectReducedMotion
+        />
         <div className="field-note-ornament" aria-hidden="true"><span>✳</span><i /></div>
         <p className="field-note-label">A NOTE TO KEEP</p>
         <blockquote>“You don’t have to make the afternoon count.<br />Let it count <em>you.</em>”</blockquote>
